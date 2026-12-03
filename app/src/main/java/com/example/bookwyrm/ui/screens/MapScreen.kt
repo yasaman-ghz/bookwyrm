@@ -3,22 +3,31 @@ package com.example.bookwyrm.ui.screens
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.bookwyrm.MainViewModel
 import com.mapbox.geojson.Point
 import com.mapbox.maps.CameraOptions
-import com.mapbox.maps.extension.compose.MapEffect
+import com.example.bookwyrm.R
 import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
-import com.mapbox.maps.extension.compose.annotation.Marker
-import com.mapbox.maps.plugin.locationcomponent.location
+import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
+import com.mapbox.maps.extension.compose.annotation.rememberIconImage
+
 
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
     granted: Boolean,
-    userLocation: Point?  // can be null
+    userLocation: Point?,  // can be null
+    viewModel: MainViewModel = viewModel()
 ) {
+
+    val points by viewModel.points.collectAsState()
     val viewport = rememberMapViewportState()
+
 
     LaunchedEffect(userLocation) {
         userLocation?.let { point ->
@@ -32,19 +41,25 @@ fun MapScreen(
         }
     }
 
+
     MapboxMap(
-        modifier = modifier.fillMaxSize(),
-        mapViewportState = viewport,
+        modifier = Modifier.fillMaxSize(),
+        mapViewportState = viewport
     ) {
-        MapEffect(granted) { mapView ->
-            if (granted) {
-                mapView.location.updateSettings { enabled = true }
+        //should place rememberIconImage INSIDE MapboxMap
+        val markerIcon = rememberIconImage(
+            resourceId = R.drawable.baseline_location_on_24
+        )
+
+        //now loop through your points INSIDE MapboxMap
+        points.forEach { point ->
+            PointAnnotation(
+                point = Point.fromLngLat(point.longitude, point.latitude)
+            ) {
+                iconImage = markerIcon
+                iconSize = 1.2
             }
         }
-
-        Marker(
-            point = Point.fromLngLat(-63.6875859018569, 44.7684185607905),
-            text = "Cape and Cowl Comics and Collectibles"
-        )
     }
+
 }
