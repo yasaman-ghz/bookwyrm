@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    id("com.google.devtools.ksp")
 }
 
 android {
@@ -65,6 +66,11 @@ dependencies {
     //Mapbox
     implementation("com.mapbox.maps:android-ndk27:11.35.2")
     implementation("com.mapbox.extension:maps-compose-ndk27:11.35.2")
+
+    //Room
+    val room_version = "3.0.3"
+    implementation("androidx.room3:room3-runtime:$room_version")
+    ksp("androidx.room3:room3-compiler:$room_version")
 
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
