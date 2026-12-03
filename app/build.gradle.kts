@@ -37,6 +37,12 @@ android {
     }
 }
 
+// Export Room's schema to app/schemas/<db class>/<version>.json.
+// build_db.py reads this file to build the pre-populated assets/points.db.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
@@ -56,6 +62,7 @@ dependencies {
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation("androidx.core:core-splashscreen:1.0.1")
+    implementation(libs.androidx.sqlite.bundled)
     // Coil (use v3.4.0 for Kotlin compatibility)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

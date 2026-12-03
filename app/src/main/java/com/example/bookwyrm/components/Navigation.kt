@@ -48,7 +48,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.bookwyrm.data.entity.Point
 import com.example.bookwyrm.ui.theme.CharcoalGrey
 import com.example.bookwyrm.ui.theme.EspressoBrown
 import com.example.bookwyrm.ui.theme.MutedSage
@@ -60,6 +62,9 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
 
     val context = LocalContext.current
     val userLocation by mainViewModel.userLocation.collectAsState()
+
+    val viewModel: MainViewModel = viewModel()
+    val points by viewModel.points.collectAsState()
 
     var granted by remember { mutableStateOf(false) }
 
@@ -204,7 +209,8 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
                         MapScreen(
                             modifier = Modifier.fillMaxSize(),
                             granted = granted,
-                            userLocation = userLocation  // passing into the map screen
+                            userLocation = userLocation,  // passing into the map screen
+                            points = points
                         )
                     }
 
