@@ -5,16 +5,19 @@ import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.example.bookwyrm.data.dao.FavoriteDao
 import com.example.bookwyrm.data.dao.PointDao
 import com.example.bookwyrm.data.entity.Point
+import com.example.bookwyrm.data.entity.Favorite
 
 @Database(
-    entities = [Point::class],
+    entities = [Point::class, Favorite::class],
     version = 1,
     exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun pointDao(): PointDao
+    abstract fun favoriteDao(): FavoriteDao
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
