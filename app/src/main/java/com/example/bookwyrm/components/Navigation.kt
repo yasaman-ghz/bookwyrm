@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.bookwyrm.ui.screens.FavoritesScreen
 import com.example.bookwyrm.ui.theme.CharcoalGrey
 import com.example.bookwyrm.ui.theme.EspressoBrown
 import com.example.bookwyrm.ui.theme.MutedSage
@@ -169,10 +170,8 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = "meow",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = EspressoBrown
+                    FavoritesScreen(
+                        viewModel = mainViewModel
                     )
                 }
 
