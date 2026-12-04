@@ -15,6 +15,7 @@ import com.mapbox.maps.extension.compose.MapboxMap
 import com.mapbox.maps.extension.compose.animation.viewport.rememberMapViewportState
 import com.mapbox.maps.extension.compose.annotation.generated.PointAnnotation
 import com.mapbox.maps.extension.compose.annotation.rememberIconImage
+import com.mapbox.maps.extension.style.expressions.dsl.generated.switchCase
 
 
 @Composable
@@ -50,13 +51,38 @@ fun MapScreen(
         val markerIcon = rememberIconImage(
             resourceId = R.drawable.baseline_location_on_24
         )
+        val libraryIcon = rememberIconImage(
+            resourceId = R.drawable.baseline_location_on_24_orange
+        )
+
+        val cafeIcon = rememberIconImage(
+            resourceId = R.drawable.baseline_location_on_24_brown
+        )
+
+        val comicIcon = rememberIconImage(
+            resourceId = R.drawable.baseline_location_on_24_green
+        )
+
+        val littleIcon = rememberIconImage(
+            resourceId = R.drawable.baseline_location_on_24_grey
+        )
 
         //now loop through your points INSIDE MapboxMap
         points.forEach { point ->
             PointAnnotation(
                 point = Point.fromLngLat(point.longitude, point.latitude)
             ) {
-                iconImage = markerIcon
+                if (point.category == "Library") {
+                    iconImage = libraryIcon
+                } else if (point.category == "Bookshop/Cafe") {
+                    iconImage = cafeIcon
+                } else if (point.category == "Comic Store/LGS") {
+                    iconImage = comicIcon
+                } else if (point.category == "Mini free Library") {
+                    iconImage = littleIcon
+                } else {
+                    iconImage = markerIcon
+                }
                 iconSize = 1.2
 
                 interactionsState.onClicked {
