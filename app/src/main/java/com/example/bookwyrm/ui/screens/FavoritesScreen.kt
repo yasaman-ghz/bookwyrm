@@ -4,7 +4,7 @@ import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.OutlinedTextField
@@ -50,9 +50,10 @@ fun FavoritesScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(favorites, key = { it.id }) { favorite ->
+            itemsIndexed(favorites, key = { _, favorite -> favorite.id }) { index, favorite ->
                 FavoriteCard(
                     favorite = favorite,
+                    displayNumber = index + 1,
                     onEditNote = {
                         noteText = favorite.note ?: ""
                         editingFavorite = favorite
@@ -95,7 +96,8 @@ fun FavoritesScreen(
 fun FavoriteCard(
     favorite: Favorite,
     onEditNote: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    displayNumber: Int
 ) {
     // turns the drawable name stored in favorite.image into a resource id (0 if not found)
     val context = LocalContext.current
@@ -117,10 +119,10 @@ fun FavoriteCard(
             }
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = "#${favorite.id}: ${favorite.title}")
+                Text(text = "#${displayNumber}: ${favorite.title}")
                 Text(text = favorite.category)
                 Text(text = favorite.address)
-                Text(text = "Note: ${favorite.note ?: "(no note)"}")
+                Text(text = "Note: ${favorite.note ?: "(nothing yet)"}")
 
                 Row {
                     TextButton(onClick = onEditNote) {
