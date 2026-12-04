@@ -71,8 +71,8 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
         granted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                 permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
 
-        if (granted) {  // if granted, fetches device location into the MainViewModel
-            mainViewModel.fetchDeviceLocation(context)
+        if (granted) {
+            mainViewModel.startLocationUpdates()
         }
     }
 
