@@ -55,6 +55,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     // add a point to favorites (note can be null)
     fun addFavorite(point: DbPoint, note: String? = null) {
         viewModelScope.launch {
+            val alreadySaved = favoriteDao.isFavorite(point.title).first()
+            if (alreadySaved) return@launch
+
             favoriteDao.addFavorite(
                 Favorite(
                     title = point.title,
