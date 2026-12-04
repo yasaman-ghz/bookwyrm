@@ -2,20 +2,26 @@ package com.example.bookwyrm
 
 import android.annotation.SuppressLint
 import android.app.Application
-import android.content.Context
+import android.os.Looper
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bookwyrm.data.AppDatabase
 import com.example.bookwyrm.data.entity.Favorite
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
 import com.example.bookwyrm.data.entity.Point as DbPoint
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.mapbox.geojson.Point
+import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -74,17 +80,45 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private val _userLocation = MutableStateFlow<Point?>(null)
-    val userLocation: StateFlow<Point?> = _userLocation.asStateFlow()
+    private val hasLocationPermission = MutableStateFlow(false)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val userLocation: StateFlow<Point?> = hasLocationPermission
+        .flatMapLatest { granted ->
+            if (granted) observeLocationUpdates() else flowOf(null)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
+        )
+
+    // this is called from Navigation once permission is granted
+    fun startLocationUpdates() {
+        hasLocationPermission.value = true
+    }
 
     @SuppressLint("MissingPermission")
-    fun fetchDeviceLocation(context: Context) {
-        LocationServices.getFusedLocationProviderClient(context)
-            .getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
-            .addOnSuccessListener { location ->
-                location?.let {
-                    _userLocation.value = Point.fromLngLat(it.longitude, it.latitude)
+    private fun observeLocationUpdates(): Flow<Point?> = callbackFlow {
+        val client = LocationServices.getFusedLocationProviderClient(getApplication<Application>())
+
+        //request an update every 3 seconds (or when moving at least 5 meters)
+        val request = LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 3000L)
+            .setMinUpdateDistanceMeters(5f)
+            .build()
+
+        val callback = object : LocationCallback() {
+            override fun onLocationResult(result: LocationResult) {
+                result.lastLocation?.let { location ->
+                    trySend(Point.fromLngLat(location.longitude, location.latitude))
                 }
             }
+        }
+        client.requestLocationUpdates(request, callback, Looper.getMainLooper())
+
+        //automatically stop GPS tracking when no UI is observing (saves battery)
+        awaitClose {
+            client.removeLocationUpdates(callback)
+        }
     }
 }
