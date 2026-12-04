@@ -58,6 +58,12 @@ fun MapScreen(
             ) {
                 iconImage = markerIcon
                 iconSize = 1.2
+
+                interactionsState.onClicked {
+                    viewModel.addFavorite(point)
+                    true // return true to consume the click event
+                }
+
             }
         }
     }
