@@ -5,16 +5,9 @@ import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -29,21 +22,33 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import com.example.bookwyrm.ui.screens.MapScreen
-import androidx.compose.material.icons.filled.Map
 import androidx.compose.runtime.collectAsState
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.bookwyrm.ui.screens.FavoritesScreen
-import com.example.bookwyrm.ui.theme.CharcoalGrey
 import com.example.bookwyrm.ui.theme.EspressoBrown
 import com.example.bookwyrm.ui.theme.WarmTan
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.bookwyrm.ui.screens.FavoritesScreen
+import com.example.bookwyrm.ui.screens.MapScreen
+import com.example.bookwyrm.ui.theme.CharcoalGrey
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun Navigation(mainViewModel: MainViewModel = viewModel()) {
 
-    val context = LocalContext.current
     val userLocation by mainViewModel.userLocation.collectAsState()
 
     var granted by remember { mutableStateOf(false) }
@@ -76,14 +81,39 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = {},
+                title = {
+                    if (selectedTab == 1) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(end = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                Text(
+                                    text = "YOUR COLLECTION",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    letterSpacing = 1.1.sp,
+                                    color = EspressoBrown.copy(alpha = 0.75f)
+                                )
+                                Text(
+                                    text = "Saved book spots",
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = EspressoBrown
+                                )
+                            }
+                        }
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = WarmTan
                 )
             )
         },
 
-        // Bottom navigation bar containing the Map/Location + Favorites icon
+        // Bottom navigation bar with the Map/Location + Favorites icon
         bottomBar = {
             NavigationBar(
                 containerColor = WarmTan
@@ -148,7 +178,6 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-
             when (selectedTab) {
                 1 -> Box(
                     modifier = Modifier.fillMaxSize(),
@@ -165,7 +194,7 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
                     userLocation = userLocation,
                     viewModel = mainViewModel
                 )
-                            }
-                        }
-                    }
-                }
+            }
+        }
+    }
+}
