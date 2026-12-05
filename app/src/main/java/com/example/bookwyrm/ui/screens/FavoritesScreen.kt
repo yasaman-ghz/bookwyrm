@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.bookwyrm.MainViewModel
 import com.example.bookwyrm.data.entity.Favorite
+import androidx.compose.ui.platform.LocalConfiguration
 
 @Composable
 fun FavoritesScreen(
@@ -101,7 +102,8 @@ fun FavoriteCard(
 ) {
     // turns the drawable name stored in favorite.image into a resource id (0 if not found)
     val context = LocalContext.current
-    val imageRes = remember(favorite.image) {
+    val configuration = LocalConfiguration.current
+    val imageRes = remember(favorite.image, configuration) {
         context.resources.getIdentifier(favorite.image, "drawable", context.packageName)
     }
 
