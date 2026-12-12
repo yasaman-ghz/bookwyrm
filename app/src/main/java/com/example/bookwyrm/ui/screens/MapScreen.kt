@@ -48,6 +48,13 @@ import com.mapbox.maps.extension.compose.MapEffect
 import com.mapbox.maps.plugin.locationcomponent.location
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.ui.input.pointer.pointerInput
 
 
 private data class CategoryGuideItem(
@@ -55,6 +62,7 @@ private data class CategoryGuideItem(
     val label: String,
     val iconRes: Int
 )
+@SuppressLint("DiscouragedApi", "LocalContextResourcesRead")
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
@@ -65,8 +73,10 @@ fun MapScreen(
     val favorites by viewModel.favorites.collectAsState()
     val points by viewModel.points.collectAsState()
 
+
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     var selectedPoint by remember { mutableStateOf<DbPoint?>(null) }
+    var showRecommendationsSheet by remember { mutableStateOf(false) }
 
     val guideItems = remember {
         listOf(
@@ -97,6 +107,13 @@ fun MapScreen(
         points.take(5)
     }
 
+    val relatedSpots = remember(points, selectedPoint) {
+        val current = selectedPoint ?: return@remember emptyList()
+        val sameCategory = points.filter { it.id != current.id && it.category == current.category }
+        val others = points.filter { it.id != current.id && it.category != current.category }
+        (sameCategory + others).take(4)
+    }
+
     val viewport = rememberMapViewportState {
         setCameraOptions {
             center(Point.fromLngLat(-63.5752, 44.6488))
@@ -119,23 +136,10 @@ fun MapScreen(
         modifier = modifier
             .fillMaxSize()
             .background(Color(0xFFF5F5F5))
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                text = "HELLO, BOOKWYRMS!",
-                style = MaterialTheme.typography.labelMedium,
-                color = EspressoBrown.copy(alpha = 0.7f)
-            )
-            Text(
-                text = "Browse book spots",
-                style = MaterialTheme.typography.titleLarge,
-                color = EspressoBrown
-            )
-        }
 
-        // Wrap MapboxMap and InfoCard in a Box so InfoCard floats on top at the bottom
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -207,6 +211,8 @@ fun MapScreen(
                 InfoCard(
                     point = point,
                     isFavorite = matchingFavorite != null,
+                    relatedSpots = relatedSpots,
+                    onSelectRelated = { nextSpot -> selectedPoint = nextSpot },
                     onClose = { selectedPoint = null },
                     onAddFavoriteOrRemove = {
                         if (matchingFavorite == null) {
@@ -223,88 +229,157 @@ fun MapScreen(
             }
         }
 
-        // Recommendations banner
-        Box(
+        // Pullable recommended spots sheet
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(6.dp))
-                .background(CharcoalGrey)
-                .padding(horizontal = 12.dp, vertical = 8.dp)
-        ) {
-            Text(
-                text = "See our recommended spots below!",
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = FontWeight.Medium,
-                color = Color.White
-            )
-        }
-
-        // Recommended spots row
-
-        val context = LocalContext.current
-        val configuration = LocalConfiguration.current
-
-        LazyRow(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            @SuppressLint("DiscouragedApi", "LocalContextResourcesRead")
-            items(recommendedSpots, key = { it.id }) { spot ->
-                val spotImageRes = remember(spot.image, configuration) {
-                    context.resources.getIdentifier(spot.image, "drawable", context.packageName)
+                .clip(RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp))
+                .pointerInput(showRecommendationsSheet) {
+                    var dragDelta = 0f
+                    detectVerticalDragGestures(
+                        onDragStart = { dragDelta = 0f },
+                        onVerticalDrag = { change, dragAmount ->
+                            change.consume()
+                            dragDelta += dragAmount
+                        },
+                        onDragEnd = {
+                            // Dragging up (negative delta) opens; dragging down (positive delta) hides
+                            if (dragDelta < -24f) {
+                                showRecommendationsSheet = true
+                            } else if (dragDelta > 24f) {
+                                showRecommendationsSheet = false
+                            }
+                        }
+                    )
                 }
-
-                Box(
+                .clickable { showRecommendationsSheet = !showRecommendationsSheet },
+            shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
+            color = CharcoalGrey,
+            shadowElevation = 6.dp
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
                     modifier = Modifier
-                        .width(180.dp)
-                        .height(104.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(MutedSage)
-                        .clickable { selectedPoint = spot }
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    if (spotImageRes != 0) {
-                        Image(
-                            painter = painterResource(id = spotImageRes),
-                            contentDescription = spot.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-
                     Box(
                         modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                Brush.verticalGradient(
-                                    0.0f to MutedSage.copy(alpha = 0.18f),
-                                    0.42f to MutedSage.copy(alpha = 0.72f),
-                                    0.65f to MutedSage.copy(alpha = 0.96f),
-                                    1.0f to MutedSage
-                                )
-                            )
+                            .width(36.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.White.copy(alpha = 0.45f))
                     )
-
-                    Column(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = spot.category,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color.White.copy(alpha = 0.9f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            text = "See our recommended spots below!",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = Color.White
                         )
-                        Text(
-                            text = spot.title,
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White,
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis
+                        Icon(
+                            imageVector = if (showRecommendationsSheet) {
+                                Icons.Default.KeyboardArrowDown
+                            } else {
+                                Icons.Default.KeyboardArrowUp
+                            },
+                            contentDescription = if (showRecommendationsSheet) {
+                                "Hide recommendations"
+                            } else {
+                                "Show recommendations"
+                            },
+                            tint = Color.White
                         )
+                    }
+                }
+
+                // Expandable recommendations tray
+                AnimatedVisibility(
+                    visible = showRecommendationsSheet,
+                    enter = expandVertically(expandFrom = Alignment.Bottom),
+                    exit = shrinkVertically(shrinkTowards = Alignment.Bottom)
+                ) {
+                    val context = LocalContext.current
+                    val configuration = LocalConfiguration.current
+
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(Color(0xFFFAF9F7))
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(recommendedSpots, key = { it.id }) { spot ->
+                            val spotImageRes = remember(spot.image, configuration) {
+                                context.resources.getIdentifier(
+                                    spot.image,
+                                    "drawable",
+                                    context.packageName
+                                )
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .width(180.dp)
+                                    .height(104.dp)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MutedSage)
+                                    .clickable { selectedPoint = spot }
+                            ) {
+                                if (spotImageRes != 0) {
+                                    Image(
+                                        painter = painterResource(id = spotImageRes),
+                                        contentDescription = spot.title,
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                0.0f to MutedSage.copy(alpha = 0.18f),
+                                                0.42f to MutedSage.copy(alpha = 0.72f),
+                                                0.65f to MutedSage.copy(alpha = 0.96f),
+                                                1.0f to MutedSage
+                                            )
+                                        )
+                                )
+
+                                Column(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = spot.category,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White.copy(alpha = 0.9f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = spot.title,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -389,6 +464,8 @@ fun MapScreen(
 fun InfoCard(
     point: DbPoint,
     isFavorite: Boolean,
+    relatedSpots: List<DbPoint>,
+    onSelectRelated: (DbPoint) -> Unit,
     onClose: () -> Unit,
     onAddFavoriteOrRemove: () -> Unit,
     modifier: Modifier = Modifier
@@ -496,6 +573,51 @@ fun InfoCard(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
+                    }
+                }
+
+                if (relatedSpots.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Other places you may be interested in",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = EspressoBrown
+                    )
+                    LazyRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(relatedSpots, key = { it.id }) { suggestion ->
+                            Surface(
+                                modifier = Modifier
+                                    .widthIn(max = 170.dp)
+                                    .clickable { onSelectRelated(suggestion) },
+                                shape = RoundedCornerShape(8.dp),
+                                color = MutedSage.copy(alpha = 0.2f)
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = suggestion.title,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = EspressoBrown,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    Text(
+                                        text = suggestion.category,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = CharcoalGrey,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
