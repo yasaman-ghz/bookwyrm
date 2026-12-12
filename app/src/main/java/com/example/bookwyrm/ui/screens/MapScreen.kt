@@ -267,13 +267,13 @@ fun MapScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .width(36.dp)
-                            .height(4.dp)
-                            .clip(RoundedCornerShape(999.dp))
-                            .background(Color.White.copy(alpha = 0.45f))
-                    )
+//                    Box(
+//                        modifier = Modifier
+//                            .width(36.dp)
+//                            .height(4.dp)
+//                            .clip(RoundedCornerShape(999.dp))
+//                            .background(Color.White.copy(alpha = 0.45f))
+//                    )
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -313,7 +313,7 @@ fun MapScreen(
                     LazyRow(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFFFAF9F7))
+                            .background(CharcoalGrey)
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
