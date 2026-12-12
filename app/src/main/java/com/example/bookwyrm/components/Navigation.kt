@@ -82,27 +82,46 @@ fun Navigation(mainViewModel: MainViewModel = viewModel()) {
         topBar = {
             TopAppBar(
                 title = {
-                    if (selectedTab == 1) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(end = 12.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
+                    when (selectedTab) {
+                        0 -> {
                             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 Text(
-                                    text = "YOUR COLLECTION",
+                                    text = "HELLO, BOOKWYRMS!",
                                     style = MaterialTheme.typography.labelSmall,
                                     letterSpacing = 1.1.sp,
                                     color = EspressoBrown.copy(alpha = 0.75f)
                                 )
                                 Text(
-                                    text = "Saved book spots",
+                                    text = "Browse book spots",
                                     style = MaterialTheme.typography.titleLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = EspressoBrown
                                 )
+                            }
+                        }
+
+                        1 -> {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(end = 12.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(
+                                        text = "YOUR COLLECTION",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        letterSpacing = 1.1.sp,
+                                        color = EspressoBrown.copy(alpha = 0.75f)
+                                    )
+                                    Text(
+                                        text = "Saved book spots",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.Bold,
+                                        color = EspressoBrown
+                                    )
+                                }
                             }
                         }
                     }
