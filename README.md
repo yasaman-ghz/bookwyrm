@@ -28,7 +28,7 @@
 
 | Spot details | Recommended spots | Favourites |
 |:---:|:---:|:---:|
-| <img src="docs/images/info-card.png" width="220"> | <img src="docs/images/recommendations.png" width="220"> | <img src="docs/images/favorites.png" width="220"> |
+| <img src="docs/images/info-card.png" width="220"> | <img src="docs/images/recommendations.png" width="220"> | <img src="docs/images/favourites.png" width="220"> |
 
 ---
 
